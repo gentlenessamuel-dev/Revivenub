@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sermons | Revive Hub Nation</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f8fb;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    .sermon-container {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 1rem;
+    }
+    .sermon {
+      background: white;
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .sermon h3 {
+      margin-top: 0;
+      color: #2c3e50;
+    }
+    audio {
+      width: 100%;
+      margin-top: 10px;
+    }
+    .download-btn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 15px;
+      background: #2980b9;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    .download-btn:hover {
+      background: #1a5276;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📖 Sermons & Resources</h1>
+  </header>
+
+  <div class="sermon-container">
+    <div class="sermon">
+      <h3>Sermon 1: Walking in the Spirit</h3>
+      <audio controls>
+        <source src="audios/sermon1.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+      </audio>
+      <br>
+      <a href="audios/sermon1.mp3" download class="download-btn">⬇ Download</a>
+    </div>
+
+    <div class="sermon">
+      <h3>Sermon 2: Kingdom Advancement</h3>
+      <audio controls>
+        <source src="audios/sermon2.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+      </audio>
+      <br>
+      <a href="audios/sermon2.mp3" download class="download-btn">⬇ Download</a>
+    </div>
+
+    <div class="sermon">
+      <h3>Sermon 3: Faith & Power</h3>
+      <audio controls>
+        <source src="audios/sermon3.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+      </audio>
+      <br>
+      <a href="audios/sermon3.mp3" download class="download-btn">⬇ Download</a>
+    </div>
+  </div>
+
+</body>
+</html>

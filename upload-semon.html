@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Sermon | Revive Hub Nation</title>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-storage.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f8fb; margin:0; }
+    header { background:#2c3e50; color:white; padding:1rem; text-align:center; position:relative; }
+    header button { position:absolute; right:1rem; top:1rem; padding:5px 10px; background:#e74c3c; color:white; border:none; border-radius:5px; cursor:pointer; display:none; }
+    header button:hover { background:#c0392b; }
+    .container { max-width:600px; margin:2rem auto; padding:2rem; background:white;
+                 border-radius:10px; box-shadow:0px 4px 10px rgba(0,0,0,0.1); }
+    input, textarea, button { width:100%; padding:10px; margin:10px 0; border-radius:5px; border:1px solid #ccc; }
+    button { background:#2c3e50; color:white; cursor:pointer; border:none; }
+    button:hover { background:#1a242f; }
+    #loginSection { text-align:center; margin-top:2rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Upload Sermon (Admin Only)</h1>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+  </header>
+
+  <div class="container" id="uploadForm" style="display:none;">
+    <input type="text" id="title" placeholder="Sermon Title" required>
+    <input type="text" id="preacher" placeholder="Preacher's Name" required>
+    <input type="date" id="date" required>
+    <textarea id="description" placeholder="Description"></textarea>
+    <input type="url" id="video" placeholder="YouTube Video Link (optional)">
+    
+    <label>Upload Cover Image (JPG/PNG):</label>
+    <input type="file" id="imageFile" accept="image/*">
+
+    <label>Upload Audio:</label>
+    <input type="file" id="audioFile" accept="audio/*">
+
+    <label>Upload PDF Notes:</label>
+    <input type="file" id="pdfFile" accept="application/pdf">
+
+    <button onclick="uploadSermon()">Upload Sermon</button>
+  </div>
+
+  <div id="loginSection">
+    <p>You must be logged in as admin to upload sermons.</p>
+    <button onclick="googleLogin()">Login with Google</button>
+  </div>
+
+  <script>
+    // 🔥 Replace with your Firebase config
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "XXXXXXX",
+      appId: "XXXXXXX"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const storage = firebase.storage();
+
+    const adminEmails = ["pastor@example.com", "admin@revivehub.org"];
+
+    function googleLogin() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider).then(result => {
+        const user = result.user;
+        if (adminEmails.includes(user.email)) {
+          document.getElementById("loginSection").style.display = "none";
+          document.getElementById("uploadForm").style.display = "block";
+          document.getElementById("logoutBtn").style.display = "inline-block";
+        } else {
+          alert("You are not authorized to upload sermons.");
+          auth.signOut();
+        }
+      }).catch(error => {
+        console.error(error);
+      });
+    }
+
+    async function uploadSermon() {
+      const title = document.getElementById("title").value;
+      const preacher = document.getElementById("preacher").value;
+      const date = document.getElementById("date").value;
+      const description = document.getElementById("description").value;
+      const video = document.getElementById("video").value;
+      const imageFile = document.getElementById("imageFile").files[0];
+      const audioFile = document.getElementById("audioFile").files[0];
+      const pdfFile = document.getElementById("pdfFile").files[0];
+
+      let imageURL = "", audioURL = "", pdfURL = "";
+
+      if (imageFile) {
+        const imgRef = storage.ref("sermons/images/" + imageFile.name);
+        await imgRef.put(imageFile);
+        imageURL = await imgRef.getDownloadURL();
+      }
+      if (audioFile) {
+        const audioRef = storage.ref("sermons/audio/" + audioFile.name);
+        await audioRef.put(audioFile);
+        audioURL = await audioRef.getDownloadURL();
+      }
+      if (pdfFile) {
+        const pdfRef = storage.ref("sermons/pdf/" + pdfFile.name);
+        await pdfRef.put(pdfFile);
+        pdfURL = await pdfRef.getDownloadURL();
+      }
+
+      await db.collection("sermons").add({
+        title, preacher, date, description, video,
+        imageURL, audioURL, pdfURL,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      alert("✅ Sermon uploaded successfully!");
+      document.getElementById("uploadForm").reset();
+    }
+
+    function logout() {
+      auth.signOut().then(() => {
+        document.getElementById("uploadForm").style.display = "none";
+        document.getElementById("logoutBtn").style.display = "none";
+        document.getElementById("loginSection").style.display = "block";
+        alert("You have logged out.");
+      });
+    }
+  </script>
+
+</body>
+</html>
